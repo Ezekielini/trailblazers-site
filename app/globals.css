@@ -1,0 +1,102 @@
+/* Small additions on top of /css/styles.css and /css/animations.css */
+input, select, textarea, button { font: inherit; }
+button { cursor: pointer; }
+a { text-decoration: none; }
+
+/* camp-out gallery grid */
+.campout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+.campout-grid figure {
+  margin: 0;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--navy);
+  box-shadow: 0 14px 34px rgba(20, 36, 58, .13);
+  cursor: zoom-in;
+}
+.campout-grid figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(20, 36, 58, .78));
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+}
+.campout-grid figure:hover::after { opacity: 1; }
+.campout-grid img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  transition: transform .8s cubic-bezier(.16, 1, .3, 1);
+  border-radius: 0;
+  cursor: zoom-in;
+}
+.campout-grid figure:hover img { transform: scale(1.07); }
+.campout-grid figcaption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  z-index: 2;
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .4s, transform .4s cubic-bezier(.16, 1, .3, 1);
+  pointer-events: none;
+}
+.campout-grid figure:hover figcaption,
+.campout-grid figure:focus-within figcaption { opacity: 1; transform: none; }
+
+/* camp-out teaser on landing page */
+.campout-teaser {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 36px;
+  align-items: center;
+}
+.campout-teaser .teaser-shots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.campout-teaser .teaser-shots figure {
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(20, 36, 58, .16);
+  border: 1px solid rgba(196, 155, 93, .3);
+}
+.campout-teaser .teaser-shots img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  transition: transform .7s cubic-bezier(.16, 1, .3, 1);
+}
+.campout-teaser .teaser-shots figure:hover img { transform: scale(1.07); }
+.campout-teaser .teaser-shots figure:first-child { transform: translateY(14px) rotate(-2deg); }
+.campout-teaser .teaser-shots figure:last-child { transform: translateY(-10px) rotate(2deg); }
+
+@media (max-width: 760px) {
+  .campout-teaser { grid-template-columns: 1fr; }
+  .campout-teaser .teaser-shots figure:first-child,
+  .campout-teaser .teaser-shots figure:last-child { transform: none; }
+  .campout-grid img { height: 220px; }
+}
+
+/* reader */
+.reader-body { max-width: 760px; line-height: 1.85; font-size: 1.03rem; }
+.reader-body p { margin-bottom: 1.1em; }
+.chapter-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+/* generic status colors already in styles.css; small helper */
+.inline-form { display: inline; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--muted); }
+.check-row input { width: auto; }
