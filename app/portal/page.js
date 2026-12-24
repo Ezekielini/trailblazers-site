@@ -135,8 +135,9 @@ export default function Portal() {
       <div className="auth-card">
         <Brand sub="MEMBER PORTAL" />
         <h1>Welcome, {d.me.name || 'Trailblazer'}.</h1>
-        <div className="callout"><strong>Your account is waiting for activation.</strong> The founder reviews invitation requests personally. Once approved, your full library and pathway will appear here automatically.</div>
+        <div className="callout"><strong>Your account is waiting for admin approval.</strong> You?re signed in, so no email confirmation is needed. As soon as the admin approves you in the dashboard, your full library and pathway will appear here.</div>
         <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
+          <button className="btn btn-primary" type="button" onClick={() => location.reload()}>Refresh access</button>
           <a className="btn btn-outline" href="/" data-signout>Sign out</a>
           <a className="btn btn-ghost" href="/camp-out">View Camp Out gallery</a>
         </div>

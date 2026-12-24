@@ -13,7 +13,7 @@ export default function Login() {
       if (!data.user) return;
       const { data: p } = await db.from('profiles').select('role,status').eq('id', data.user.id).single();
       if (p?.status === 'active') location.href = p.role === 'admin' ? '/admin' : '/portal';
-      else if (p) setMsg('Your account is waiting for founder approval.');
+      else if (p) setMsg('Your account is waiting for admin approval. You can open /portal to see your waiting screen.');
     });
   }, []);
 
@@ -23,12 +23,16 @@ export default function Login() {
     const { email, password } = Object.fromEntries(new FormData(e.target));
     const { data, error } = await db.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) {
+      if (/email not confirmed/i.test(error.message)) return setErr('Your email is not confirmed yet. Ask the admin to approve/confirm your account, then try signing in again.');
+      if (/rate limit/i.test(error.message)) return setErr('Too many attempts right now. Please wait a moment and try again.');
+      return setErr(error.message);
+    }
     const { data: p } = await db.from('profiles').select('role,status').eq('id', data.user.id).single();
     if (p?.status === 'active') {
       location.href = p.role === 'admin' ? '/admin' : '/portal';
     } else {
-      setMsg('Signed in, but your membership is still pending founder approval.');
+      setMsg('Signed in, but your membership is still pending admin approval. Open /portal to see your waiting screen.');
     }
   }
 

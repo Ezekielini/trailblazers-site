@@ -6,6 +6,7 @@ import Brand from '../../components/Brand';
 export default function Join() {
   const [step, setStep] = useState(1);
   const [details, setDetails] = useState(null);
+  const [created, setCreated] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,6 +26,7 @@ export default function Join() {
     setBusy(false);
     if (error) return setErr(error.message);
     setDetails(payload);
+    setCreated(null);
     setStep(2);
   }
 
@@ -32,13 +34,24 @@ export default function Join() {
     e.preventDefault();
     setErr(''); setBusy(true);
     const form = Object.fromEntries(new FormData(e.target));
-    const { error } = await db.auth.signUp({
+    const { data, error } = await db.auth.signUp({
       email: details.email,
       password: form.password,
       options: { data: { name: details.name, age_range: details.age_range, city: details.city } },
     });
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) {
+      if (/rate limit/i.test(error.message)) {
+        return setErr('Email sending is temporarily limited. If you already sent your request, wait a little and try again — the admin approves accounts directly, so no confirmation email is needed once email confirmation is switched off in Supabase.');
+      }
+      if (/already registered|already been registered/i.test(error.message)) {
+        return setErr('An account already exists for this email. Please sign in instead.');
+      }
+      return setErr(error.message);
+    }
+    const identities = data?.user?.identities?.length ?? 1;
+    const existing = !!data?.user && identities === 0 && !data?.session;
+    setCreated({ email: details.email, session: !!data?.session, existing });
     setStep(3);
   }
 
@@ -72,7 +85,7 @@ export default function Join() {
 
         {step === 2 && (
           <>
-            <div className="callout" style={{ marginTop: 18 }}><strong>Request received.</strong> Now create your account for <strong>{details.email}</strong> so your personal space is ready when the founder approves you.</div>
+            <div className="callout" style={{ marginTop: 18 }}><strong>Request received.</strong> Now create your account for <strong>{details.email}</strong>. The founder reviews every request personally and activates approved members directly.</div>
             <form onSubmit={createAccount} style={{ marginTop: 18 }}>
               <div className="field"><label htmlFor="pw">Choose a password (8+ characters)</label><input id="pw" name="password" type="password" minLength={8} required placeholder="Create a password" autoComplete="new-password" /></div>
               <button className="btn btn-primary" type="submit" disabled={busy} style={{ width: '100%' }}>{busy ? 'Creating…' : 'Create my account'}</button>
@@ -80,13 +93,33 @@ export default function Join() {
           </>
         )}
 
-        {step === 3 && (
-          <>
-            <div className="callout" style={{ marginTop: 18 }}>
-              <strong>Almost there.</strong> Check your email to confirm your address (including spam if needed). After confirmation, the founder will review your request and activate your access.
-            </div>
-            <a className="btn btn-primary" href="/login" style={{ marginTop: 16 }}>Go to sign in</a>
-          </>
+        {step === 3 && created && (
+          created.existing ? (
+            <>
+              <div className="callout" style={{ marginTop: 18 }}>
+                <strong>This email already has an account.</strong> Sign in instead — if you already requested an invitation, the admin will approve your access there.
+              </div>
+              <a className="btn btn-primary" href="/login" style={{ marginTop: 16 }}>Go to sign in</a>
+            </>
+          ) : created.session ? (
+            <>
+              <div className="callout" style={{ marginTop: 18 }}>
+                <strong>Account created.</strong> You’re signed in as <strong>{created.email}</strong>. No email confirmation is needed — your invitation is now with the admin. Once the admin approves you, your portal will unlock automatically.
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+                <a className="btn btn-primary" href="/portal">Open my portal</a>
+                <a className="btn btn-outline" href="/login">Sign in page</a>
+              </div>
+              <p className="muted" style={{ fontSize: '.84rem', marginTop: 12 }}>While you wait, the portal shows a “waiting for approval” screen. Check back after the admin approves you.</p>
+            </>
+          ) : (
+            <>
+              <div className="callout" style={{ marginTop: 18 }}>
+                <strong>Almost there.</strong> Check your email to confirm your address (including spam if needed). After confirmation, the admin will review your request and activate your access. <em>(If email confirmation is later turned off in Supabase, you can skip this step.)</em>
+              </div>
+              <a className="btn btn-primary" href="/login" style={{ marginTop: 16 }}>Go to sign in</a>
+            </>
+          )
         )}
 
         {err && <div className="notice" style={{ marginTop: 14, color: 'var(--danger)' }} role="alert">{err}</div>}

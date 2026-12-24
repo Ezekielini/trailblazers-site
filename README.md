@@ -61,7 +61,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
 - Use the **publishable/anon key only**. **Never** put the `service_role`/secret key in `.env.local` or in any client-side code.
 - The full database schema (tables, RLS policies, private `member-files` storage bucket, and the `approve_application` function) is in `supabase/schema.sql`. It was applied in the Supabase SQL Editor (idempotent / safe to re-run).
-- Email confirmation is ON. If you hit **"email rate limit exceeded"** while testing sign-ups, it's Supabase's built-in auth email limit (about **2 auth emails per hour** on the default built-in mailer). Wait for the rate-limit window to reset (about an hour) and try again, or configure a custom SMTP provider in Supabase (Auth → SMTP) for higher limits. (You can also confirm/create users manually in the Supabase dashboard during testing.)
+- Email confirmation is OFF (recommended). In Supabase Dashboard -> Authentication -> Providers -> Email, turn **Confirm email** OFF and Save. Then sign-up creates the account and signs the member in immediately (no confirmation email, no Supabase email rate limit). Membership activation still happens only when the admin approves the request in **/admin -> Members & invitations**. If you keep Confirm email ON, new members must confirm by email before they can sign in.
 
 ### Make yourself an admin (first time)
 
