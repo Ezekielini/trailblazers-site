@@ -29,7 +29,7 @@ export default function SiteHeader({ sub, onOpenEnquiry }) {
   const admin = profile?.role === 'admin' && profile?.status === 'active';
 
   return (
-    <header className="site-header">
+    <header className="site-header public-header">
       <div className="wrap nav">
         <Brand sub={sub} />
         <button
@@ -46,6 +46,7 @@ export default function SiteHeader({ sub, onOpenEnquiry }) {
           <li><a href="/#books">Books</a></li>
           <li><a href="/camp-out">Camp Out</a></li>
           <li><a href="/#faq">FAQ</a></li>
+          <li className="mobile-invite"><a href="/join">Request an invite</a></li>
         </ul>
         <div className="nav-cta">
           {authed ? (

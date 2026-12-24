@@ -2,6 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { db } from '../../lib/supabase';
 import Brand from '../../components/Brand';
+import PortalShell from '../../components/PortalShell';
+import MemberInbox from '../../components/MemberInbox';
 
 const empty = { me: null, items: [], chapters: [], chDone: [], done: [], reflections: [], pathways: [], pathwayItems: [], myPathways: [], assignments: [], submissions: [], announcements: [], sessions: [] };
 
@@ -12,6 +14,7 @@ export default function Portal() {
   const [refl, setRefl] = useState({ item_id: '', body: '', submitted: false });
   const [sub, setSub] = useState({ assignment_id: '', body: '', file: null });
   const [nameEdit, setNameEdit] = useState('');
+  const [bioEdit, setBioEdit] = useState('');
 
   const load = useCallback(async () => {
     const { data: { user } } = await db.auth.getUser();
@@ -45,6 +48,7 @@ export default function Portal() {
       assignments: as.data || [], submissions: su.data || [], announcements: an.data || [], sessions: se.data || [],
     });
     setNameEdit(p.data?.name || '');
+    setBioEdit(p.data?.bio || '');
     return user;
   }, []);
 
@@ -96,9 +100,9 @@ export default function Portal() {
     window.open(data.signedUrl, '_blank');
   }
 
-  async function saveName(e) {
+  async function saveProfile(e) {
     e.preventDefault();
-    const { error } = await db.from('profiles').update({ name: nameEdit.trim() }).eq('id', d.me.id);
+    const { error } = await db.from('profiles').update({ name: nameEdit.trim(), bio: bioEdit.trim() }).eq('id', d.me.id);
     if (error) return flash(error.message, true);
     flash('Profile updated.'); load();
   }
@@ -154,35 +158,7 @@ export default function Portal() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="wrap nav">
-          <Brand sub="MEMBER PORTAL" />
-          <div className="nav-cta">
-            <a className="btn btn-ghost" href="/">Public site</a>
-            <a className="btn btn-ghost" href="/camp-out">Camp Out</a>
-            {d.me.role === 'admin' && <a className="btn btn-outline btn-sm" href="/admin">Founder dashboard</a>}
-            <a className="btn btn-outline btn-sm" href="/" data-signout>Sign out</a>
-          </div>
-        </div>
-      </header>
-      <div className="app">
-        <aside className="sidebar">
-          <div className="side-user">
-            <div className="avatar">{initials}</div>
-            <strong>{d.me.name || 'Trailblazer'}</strong>
-            <span>Member · The Trailblazers</span>
-          </div>
-          <ul className="side-nav">
-            {[
-              ['#dashboard', 'Dashboard'], ['#pathway', 'My pathway'], ['#bookshelf', 'My bookshelf'],
-              ['#teachings', 'Audio & video'], ['#reflections', 'Reflection journal'],
-              ['#assignments', 'Assignments'], ['#progress', 'My progress'],
-              ['#sessions', 'Sessions'], ['#announcements', 'Announcements'], ['#profile', 'Profile & settings'],
-            ].map(([href, label], i) => <li key={href}><a className={i === 0 ? 'active' : ''} href={href}>{label}</a></li>)}
-          </ul>
-          <div className="callout" style={{ marginTop: 22 }}><strong>No end date.</strong> This is your ongoing journey — move at your pace.</div>
-        </aside>
-
+      <PortalShell member={d.me}>
         <main className="main">
           <div className="page-title" id="dashboard">
             <div>
@@ -227,12 +203,7 @@ export default function Portal() {
             </div>
 
             <div>
-              <div className="panel" id="announcements">
-                <div className="panel-head"><h2>Announcements</h2></div>
-                <div className="list">
-                  {d.announcements.length ? d.announcements.map(a => <div className="list-row" key={a.id}><div><div className="title">{a.title}</div><div className="meta">{a.body}</div><div className="meta">{new Date(a.created_at).toLocaleDateString()}</div></div></div>) : <div className="empty">No announcements yet.</div>}
-                </div>
-              </div>
+              <MemberInbox announcements={d.announcements} memberId={d.me.id} />
               <div className="panel" id="sessions" style={{ marginTop: 20 }}>
                 <div className="panel-head"><h2>Mentorship sessions</h2></div>
                 {d.sessions.length ? <div className="list">{d.sessions.map(s => <div className="list-row" key={s.id}><div><div className="title">{s.title}</div><div className="meta">{s.starts_at ? new Date(s.starts_at).toLocaleString() : 'Date to be announced'}{s.notes ? ` · ${s.notes}` : ''}</div></div>{s.meeting_url && <a className="btn btn-outline btn-sm" href={s.meeting_url} target="_blank" rel="noreferrer">Join</a>}</div>)}</div>
@@ -353,9 +324,10 @@ export default function Portal() {
                     <div className="help" style={{marginTop:6}}>Optional. JPG/PNG/WebP, under 3 MB.</div>
                   </div>
                 </div>
-                <form onSubmit={saveName}>
+                <form onSubmit={saveProfile}>
                   <div className="field"><label htmlFor="pName">Name</label><input id="pName" value={nameEdit} onChange={e => setNameEdit(e.target.value)} required /></div>
-                  <button className="btn btn-outline btn-sm" type="submit">Save name</button>
+                  <div className="field"><label htmlFor="pBio">Short biography</label><textarea id="pBio" value={bioEdit} onChange={e => setBioEdit(e.target.value)} maxLength={500} rows={4} /></div>
+                  <button className="btn btn-outline btn-sm" type="submit">Save profile</button>
                 </form>
                 <p style={{ margin: '14px 0 8px' }}><strong style={{ color: 'var(--navy)' }}>Email</strong><br /><span className="muted">{d.me.email}</span></p>
                 <p style={{ margin: '0 0 8px' }}><strong style={{ color: 'var(--navy)' }}>Membership</strong><br /><span className="muted">Active • Free • By invitation • Age {d.me.age_range || '—'}</span></p>
@@ -374,7 +346,7 @@ export default function Portal() {
             </div>
           </div>
         </main>
-      </div>
+      </PortalShell>
     </>
   );
 }
